@@ -1,0 +1,194 @@
+Perfect — below are clear, calm, professional speaker notes you can read or paraphrase while presenting.
+These are written from the beginning, assuming your audience already knows RAGAS and Pytest, and you are introducing why DeepEval is being added.
+
+You can copy these directly into PowerPoint → Speaker Notes.
+
+Slide 1 – Title
+
+Enhancing Our LLM Evaluation Framework
+
+Speaker Notes:
+“Today I’ll walk through how we are enhancing our existing LLM evaluation framework.
+We already use RAGAS with Pytest to evaluate our RAG pipelines.
+The goal of this session is to explain why we are extending this framework with DeepEval, how both tools fit together, and what additional value this brings from a quality and risk perspective.”
+
+Slide 2 – Current Framework
+
+Our Existing RAG Evaluation Setup
+
+Speaker Notes:
+“We currently have a Pytest-based automated evaluation framework.
+Within this framework, we use RAGAS to measure the quality of our RAG pipelines.
+This includes how relevant the retrieved documents are and whether the final answer is grounded in the retrieved context.
+This has given us a strong baseline for evaluating RAG performance.”
+
+Slide 3 – What RAGAS Does Well
+
+Speaker Notes:
+“RAGAS is designed specifically for RAG evaluation.
+It uses LLMs and embeddings to evaluate faithfulness, context relevance, and answer relevance.
+So RAGAS is already semantic — it is not keyword or token based.
+It helps us understand whether our retrieval and grounding are working correctly.”
+
+Slide 4 – The Gap: Why We Need More
+
+Speaker Notes:
+“While RAGAS is very effective for RAG-specific metrics, it does not evaluate the full system behavior.
+It focuses on the relationship between the question, retrieved context, and answer — not whether the system ultimately solved the user’s real problem.
+This is where we started to see gaps, especially when business logic, intent, or platform correctness is involved.”
+
+Slide 5 – What ‘Not End-to-End Correctness’ Means
+
+Speaker Notes:
+“When we say ‘end-to-end correctness,’ we mean whether the system fully understood the user intent and delivered the correct final outcome.
+RAGAS checks if the answer is supported by the retrieved content.
+It does not check whether the retrieved content itself was the right choice for the user’s actual need.”
+
+Slide 6 – Simple Example
+
+Speaker Notes:
+“Let’s look at a simple example.
+The user asks how to reset an Outlook password.
+The system retrieves Gmail password reset documentation and generates a correct answer based on that content.
+From a RAG perspective, the answer is faithful and well grounded.
+But from a user perspective, the problem is not solved because the platform is wrong.”
+
+Slide 7 – Why RAGAS Passes This Case
+
+Speaker Notes:
+“RAGAS passes this scenario because the answer is grounded in the retrieved documents.
+The LLM judge sees that the answer matches the context it was given.
+However, RAGAS does not validate whether Outlook versus Gmail was the correct choice.
+This is not a weakness of RAGAS — it is simply outside its scope.”
+
+Slide 8 – Why We Introduced DeepEval
+
+Speaker Notes:
+“To address this gap, we are integrating DeepEval.
+DeepEval allows us to evaluate the final system behavior, not just RAG mechanics.
+It can validate intent alignment, domain correctness, safety, and business rules.
+This gives us confidence that the system did the right thing end to end.”
+
+Slide 9 – How RAGAS and DeepEval Work Together
+
+Speaker Notes:
+“RAGAS and DeepEval are complementary.
+RAGAS tells us whether retrieval and grounding are correct.
+DeepEval tells us whether the final answer is actually correct and acceptable from a business and user perspective.
+Together, they give us a complete semantic evaluation framework.”
+
+Slide 10 – Why This Matters to Us
+
+Speaker Notes:
+“This approach reduces false positives in evaluation.
+It helps us catch cases where the system appears to work but fails from a user or business standpoint.
+It also strengthens our safety and quality checks while staying fully open source and CI friendly.”
+
+Slide 11 – When to Use What
+
+Speaker Notes:
+“We use RAGAS when we want to evaluate retrieval quality and grounding.
+We use DeepEval when we want to validate correctness, intent, safety, and business logic.
+Using both allows us to test the system at multiple levels.”
+
+Slide 12 – Final Takeaway
+
+Speaker Notes:
+“The key takeaway is that we are not replacing RAGAS.
+We are extending our existing framework.
+RAGAS ensures high-quality RAG behavior, and DeepEval ensures end-to-end semantic correctness.
+Together, they help us deliver more reliable, production-ready AI systems.”
+
+peaker Notes (Elaborated Explanation)
+
+“RAGAS and DeepEval are designed for different layers of the system, and that is why we need both.
+
+RAGAS focuses on the RAG pipeline itself. It tells us whether we retrieved the right information and whether the answer is grounded in that information. This is critical because poor retrieval leads to unreliable answers.
+
+However, RAGAS does not evaluate whether the system fully understood the user’s intent or whether the final answer aligns with business expectations. It validates the quality of the response relative to the retrieved content, not whether the retrieved content was the correct choice in the first place.
+
+DeepEval addresses this gap. It evaluates the final system output from a broader, end-to-end perspective. It helps us confirm that the answer is correct for the user’s intent, follows business rules, and does not introduce safety or policy risks.
+
+Using only RAGAS could allow answers that are technically correct but practically wrong. Using only DeepEval would miss retrieval-level issues that degrade answer quality. By using both together, we ensure that the system retrieves the right information and delivers the right outcome.
+
+This combined approach gives us higher confidence, fewer false positives, and a more production-ready evaluation framework.”
+
+
+Most Likely End-User / Leadership Questions
+1. “If RAGAS already uses LLM as a judge, why do we need another tool?”
+
+Answer:
+“RAGAS judges how well the answer is grounded in retrieved data.
+DeepEval judges whether the final answer is actually correct for the user’s intent and business rules.
+They evaluate different layers of the system.”
+
+2. “Are we duplicating evaluation or increasing complexity?”
+
+Answer:
+“No. We are separating concerns.
+RAGAS validates retrieval quality.
+DeepEval validates final correctness and behavior.
+This actually reduces debugging time and false positives.”
+
+3. “Can’t DeepEval do everything RAGAS does?”
+
+Answer:
+“DeepEval can judge answers, but it does not provide standardized RAG-specific metrics like context precision, recall, or faithfulness.
+RAGAS is purpose-built for RAG evaluation.”
+
+4. “What problem does this solve for the end user?”
+
+Answer:
+“It reduces cases where the system gives confident but wrong answers.
+End users get responses that are not only well-written but actually correct for their situation.”
+
+5. “What do you mean by end-to-end correctness?”
+
+Answer:
+“It means the system understood the user’s intent, retrieved the right information, and delivered the correct final answer — not just an answer grounded in some data.”
+
+6. “Is this increasing cost since LLMs are used twice?”
+
+Answer:
+“There is some additional evaluation cost, but it is controlled and only applied in testing and CI, not at runtime.
+The cost is much lower than the cost of production failures or incorrect answers.”
+
+7. “Does this slow down development?”
+
+Answer:
+“No. It actually speeds it up.
+Clear signals tell teams whether an issue is retrieval-related or logic-related, reducing investigation time.”
+
+8. “Is this approach scalable?”
+
+Answer:
+“Yes. Both tools are open-source, CI-friendly, and configurable.
+We can selectively run deeper evaluations only where needed.”
+
+9. “Are we locked into any vendor?”
+
+Answer:
+“No. Both RAGAS and DeepEval are open source.
+We can swap models or providers without changing the evaluation design.”
+
+10. “How do we measure success after this integration?”
+
+Answer:
+“By fewer false positives, fewer user complaints, higher answer accuracy, and clearer failure classification in testing.”
+
+11. “What happens if RAGAS and DeepEval disagree?”
+
+Answer:
+“That’s actually useful.
+It tells us whether the issue is retrieval quality or business correctness, which helps teams fix the right layer.”
+
+12. “Why not rely only on human evaluation?”
+
+Answer:
+“Human evaluation is valuable but not scalable.
+This framework gives us automated, repeatable, and explainable evaluation that can run continuously.”
+
+Best Closing Line (Use This Confidently)
+
+“RAGAS ensures we retrieved the right information.
+DeepEval ensures we gave the right answer.”
